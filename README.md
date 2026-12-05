@@ -8,7 +8,7 @@ them as-is.
 ```
 index.html                  store / landing page
 devotion/index.html         free devotional opt-in (MailerLite) + the book
-book/index.html             landing page for What Your Adult Child Wishes You Knew
+book/index.html             landing page for The Biblical Way to Treat Your Estranged Child
 devotion/sent/index.html    thank-you page + timed offer
 assets/                     all images
 ```
@@ -19,7 +19,7 @@ assets/                     all images
 
 | Product | Price | Selar | Used on |
 |---|---|---|---|
-| What Your Adult Child Wishes You Knew | $26.99 | `h9v900180y` | store, `/book/` landing page, the devotional hero, and the expired state of the thank-you page |
+| The Biblical Way to Treat Your Estranged Child | $26.99 | `h9v900180y` | store, `/book/` landing page, the devotional hero, and the expired state of the thank-you page |
 | ...same book, thank-you price | $16.99 | `051220678u` | thank-you page, first hour only |
 | God Heals | $9.99 | `16176qb598` | store |
 | Feel Younger Again | $14.99 | `feel_younger_again` | store |
@@ -86,6 +86,38 @@ the reader's family, not to Evelyn.
 
 The footer's advertisement disclosure is deliberately third person and
 should stay that way.
+
+---
+
+## The pop-up offer on the thank-you page
+
+It opens on load while the hour is still running, and closes on the X, the
+"no thank you" link, a click on the backdrop, or Escape. Dismissal is kept in
+`sessionStorage` under `em_promo_dismissed`, so a refresh does not nag; the
+same offer is still on the page underneath either way.
+
+- **Both clocks are driven by one timer.** The modal's clock and the inline
+  one both carry `data-cd`, and the tick writes to every match. A
+  `getElementById('cd')` there would leave the modal frozen at 60:00.
+- **The modal markup must sit ABOVE the `<script>` block.** Placed after it,
+  the script finds no `#promo`, the popup silently never opens, and the
+  second clock never updates. That is exactly what happened first time.
+- **It closes itself when the hour runs out**, through `window.__closePromo`,
+  because the price on it stops being true at that moment.
+- **The close button is `position:fixed` on the backdrop, not in the card.**
+  Inside the card it sat on top of the kicker text and hid part of it.
+- **To see it again after the hour is up**, open
+  `/devotion/sent/?preview=evelyn`. That clears the deadline and the dismissal
+  flag in whoever opens it, and nothing else. There is no server here to reset
+  anything from — the deadline is a timestamp in the visitor's own browser.
+- **The cover is the biggest thing in the card** (`max-height:41vh`, `31vh`
+  under `max-height:800px`) and the card is then tuned around it. To fit it
+  there is no subtitle line in the popup and the guarantee note is one row.
+  The expired card's cover is `max-width:340px`, width-driven.
+- Card height is tuned to fit the viewport at 375x667 through 1280x900, with
+  a compact set of rules under `@media (max-height:800px)`. The close button,
+  the buy button and the "no thank you" link are all on screen at every size
+  — verified, not assumed.
 
 ---
 

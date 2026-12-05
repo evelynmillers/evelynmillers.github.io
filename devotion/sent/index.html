@@ -134,10 +134,71 @@ p{margin:0 0 20px}
 .btn.plain:hover{background:var(--cream-2)}
 .note{display:block;margin-top:13px;font-size:15px;color:var(--soft)}
 .cd{margin:4px 0 20px;font-size:17px;color:var(--cocoa-2)}
+
+/* ================= THE POP-UP OFFER ================= */
+.promo{position:fixed;inset:0;z-index:9000;display:none;
+  background:rgba(40,18,22,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  overflow-y:auto;overscroll-behavior:contain;padding:18px}
+body.promo-open{overflow:hidden}
+body.promo-on .promo{display:flex;align-items:center;justify-content:center}
+.promo-card{position:relative;width:100%;max-width:560px;margin:auto;
+  background:var(--milk);/* top padding keeps the kicker clear of the fixed close button */
+  border-radius:28px;padding:40px 24px 18px;text-align:center;
+  box-shadow:0 50px 110px -30px rgba(24,10,12,.8);
+  animation:promoIn .42s cubic-bezier(.2,.9,.3,1) both}
+@keyframes promoIn{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+/* The close button sits on the backdrop, not inside the card: in the card it
+   landed on top of the kicker text and hid part of it. */
+.promo-x{position:fixed;top:14px;right:14px;z-index:9100;width:54px;height:54px;border-radius:50%;
+  border:1px solid rgba(250,244,231,.5);background:rgba(250,244,231,.94);color:var(--cocoa);
+  box-shadow:0 10px 26px -10px rgba(10,4,6,.7);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  font-size:0;line-height:0;padding:0;transition:background .2s ease,transform .2s ease}
+.promo-x svg{width:22px;height:22px}
+.promo-x:hover{background:var(--cream-3);transform:scale(1.06)}
+.promo-x:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.promo-kick{display:inline-block;max-width:100%;font-size:12.5px;letter-spacing:.16em;font-weight:700;
+  color:#8A5A1E;background:rgba(212,185,104,.34);padding:7px 15px;border-radius:999px;
+  margin:2px 0 11px}
+/* The cover is the thing she should see first, so it takes as much of the
+   card as it can while leaving the price, the clock and the button on
+   screen. Measured, not guessed — see the README. */
+.promo-cov{display:block;margin:0 auto 14px;max-height:41vh;width:auto;max-width:86%;
+  border-radius:5px;box-shadow:0 22px 44px -20px rgba(59,36,21,.8)}
+.promo-card h2{font-family:"Fraunces",Georgia,serif;font-weight:900;
+  font-size:clamp(19px,4.6vw,25px);line-height:1.14;color:var(--cocoa);margin:0 0 12px}
+.promo-sub{font-family:"Fraunces",Georgia,serif;font-style:italic;font-size:17px;
+  color:var(--cocoa-2);margin:0 0 12px}
+.promo-money{display:flex;align-items:baseline;justify-content:center;gap:13px;margin:0 0 6px}
+.promo-money .now{font-family:"Fraunces",Georgia,serif;font-weight:900;
+  font-size:clamp(44px,11vw,60px);color:var(--cocoa);line-height:1}
+.promo-money .was{font-size:21px;color:var(--soft);text-decoration:line-through;opacity:.8}
+.promo-clock{margin:0 0 13px;font-size:17px;color:var(--cocoa-2)}
+.promo-clock b{font-family:"Fraunces",serif;font-weight:900;font-size:23px;color:#8E2F22;
+  font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.promo-card .btn{width:100%;font-size:19px;min-height:62px}
+.promo-note{display:block;margin-top:10px;font-size:14.5px;color:var(--soft);line-height:1.5}
+.promo-no{display:inline-block;margin-top:11px;font-size:16px;color:var(--soft);
+  background:none;border:0;cursor:pointer;text-decoration:underline;padding:8px 10px;
+  font-family:"Libre Franklin"}
+.promo-no:hover{color:var(--cocoa)}
+.promo-no:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:8px}
+@media (max-height:800px){
+  .promo-cov{max-height:31vh;margin-bottom:9px}
+  .promo-card{padding:40px 18px 18px}
+  .promo-kick{margin:0 0 9px;font-size:11.5px}
+  .promo-card h2{font-size:21px}
+  .promo-sub{font-size:15.5px;margin-bottom:9px}
+  .promo-clock{margin-bottom:12px;font-size:16px}
+  .promo-note{font-size:13.5px}
+  .promo-no{margin-top:11px;font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){.promo-card{animation:none}}
+
 .cd b{font-family:"Fraunces",serif;font-weight:900;font-size:21px;color:#8E2F22;
   letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .cd.out{color:var(--soft)}
-.gone .offer{background:var(--cream-2)}
+.gone .offer{background:var(--cream-2);text-align:center}
 .gone h2{margin-bottom:6px}
 
 
@@ -154,7 +215,11 @@ p{margin:0 0 20px}
 body.expired .live{display:none}
 body.expired .gone{display:block}
 body.expired .offer{grid-template-columns:1fr;text-align:center}
-body.expired .offer img{display:none}
+/* no rule hiding covers here: body.expired .live already hides the live card,
+   so this only ever blanked the cover on the expired one */
+.gone .offer img{display:block;width:100%;max-width:340px;height:auto;
+  margin:0 auto 24px;border-radius:5px;
+  box-shadow:0 20px 40px -18px rgba(59,36,21,.72),0 0 0 1px rgba(169,138,74,.22)}
 
 footer{background:linear-gradient(180deg,#431F25,#2A1218);color:#C0A99A;font-size:16px;
   line-height:1.6;padding:50px 0 70px}
@@ -183,14 +248,14 @@ footer strong{color:#FAF4E7}
       <p class="offer-intro">While you are here &mdash; a thank-you price on my newest book, because you took the free one. It holds for one hour.</p>
 
       <div class="offer">
-        <img src="../../assets/cover-adult-child.jpg" alt="What Your Adult Child Wishes You Knew, by Evelyn Millers">
+        <img src="../../assets/cover-adult-child.jpg" alt="The Biblical Way to Treat Your Estranged Child, by Evelyn Millers">
         <div class="ohead">
           <span class="save">Thank-you price</span>
-          <h2>What Your Adult Child Wishes You Knew</h2>
+          <h2>The Biblical Way to Treat Your Estranged Child</h2>
         </div>
         <div class="obuy">
           <div class="money"><span class="now">$16.99</span><span class="was">$26.99</span></div>
-          <p class="cd">This price holds for <b id="cd">60:00</b></p>
+          <p class="cd">This price holds for <b id="cd" data-cd>60:00</b></p>
           <a class="btn" target="_blank" rel="noopener" href="https://selar.com/051220678u?add_to_cart=1">Get the book &mdash; $16.99</a>
           <span class="note">Instant download &middot; One payment &middot; One year to change your mind</span>
         </div>
@@ -204,8 +269,10 @@ footer strong{color:#FAF4E7}
       <p style="margin:0 auto 30px;color:var(--soft);max-width:48ch">The thank-you price has closed, but the book has not gone anywhere. It is still here at its usual price whenever you want it.</p>
 
       <div class="offer">
+        <img src="../../assets/cover-adult-child.jpg" width="1200" height="1595" loading="lazy"
+             alt="The Biblical Way to Treat Your Estranged Child, by Evelyn Millers">
         <div>
-          <h2>What Your Adult Child Wishes You Knew</h2>
+          <h2>The Biblical Way to Treat Your Estranged Child</h2>
           <p class="sub">Nine chapters for the parent whose grown child has pulled away, and thirty days of prayer at the back.</p>
           <div class="money"><span class="now">$26.99</span></div>
           <a class="btn" target="_blank" rel="noopener" href="https://selar.com/h9v900180y?add_to_cart=1">Get the book</a>
@@ -231,6 +298,28 @@ footer strong{color:#FAF4E7}
   </div>
 </footer>
 
+<!-- =============== THE POP-UP OFFER ===============
+     Shown on load while the hour is still running. It is dismissible by the
+     close button, the "no thanks" link, the backdrop and the Escape key —
+     an offer our reader cannot get out of is worse than no offer at all. -->
+<div class="promo" id="promo" role="dialog" aria-modal="true" aria-labelledby="promoTitle" hidden>
+  <div class="promo-card">
+    <button class="promo-x" type="button" id="promoX" aria-label="Close this offer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <span class="promo-kick">YOUR THANK-YOU PRICE</span>
+    <img class="promo-cov" src="../../assets/cover-adult-child.jpg" width="1200" height="1595"
+         alt="The Biblical Way to Treat Your Estranged Child, by Evelyn Millers">
+    <h2 id="promoTitle">The Biblical Way to Treat Your Estranged Child</h2>
+    <div class="promo-money"><span class="now">$16.99</span><span class="was">$26.99</span></div>
+    <p class="promo-clock">This price holds for <b data-cd>60:00</b></p>
+    <a class="btn" target="_blank" rel="noopener" href="https://selar.com/051220678u?add_to_cart=1">Get the book &mdash; $16.99</a>
+    <span class="promo-note">203 pages &middot; one year to change your mind</span>
+    <br>
+    <button class="promo-no" type="button" id="promoNo">No thank you, take me to my devotional</button>
+  </div>
+</div>
+
 <script>
 (function(){
   /* ---------------------------------------------------------------
@@ -242,8 +331,21 @@ footer strong{color:#FAF4E7}
   (function(){
     var KEY = 'em_adultchild_deadline';
     var WINDOW_MS = 60 * 60 * 1000;
-    var el = document.getElementById('cd');
-    var line = el ? el.parentNode : null;
+
+    /* Preview switch, for checking this page after the hour has run out.
+       Open /devotion/sent/?preview=evelyn and the clock starts over.
+       It only clears the keys in whoever's browser opens that URL, which is
+       something any visitor could already do by clearing their own storage,
+       so it gives nothing away that was not already theirs to clear. */
+    if (/[?&]preview=evelyn\b/.test(window.location.search)) {
+      try {
+        window.localStorage.removeItem(KEY);
+        window.sessionStorage.removeItem('em_promo_dismissed');
+      } catch (e) {}
+    }
+    var els = document.querySelectorAll('[data-cd]');
+    var line = document.getElementById('cd');
+    line = line ? line.parentNode : null;
     var deadline = null;
 
     try { deadline = parseInt(window.localStorage.getItem(KEY), 10); } catch (e) {}
@@ -257,16 +359,69 @@ footer strong{color:#FAF4E7}
     function expire(){
       document.body.classList.add('expired');
       if (line) line.classList.add('out');
+      /* the hour is over, so the popup's price is no longer true: shut it */
+      if (window.__closePromo) window.__closePromo();
     }
     function tick(){
       var left = deadline - Date.now();
       if (left <= 0) { expire(); clearInterval(t); return; }
       var m = Math.floor(left / 60000);
       var sec = Math.floor((left % 60000) / 1000);
-      if (el) el.textContent = m + ':' + (sec < 10 ? '0' : '') + sec;
+      var txt = m + ':' + (sec < 10 ? '0' : '') + sec;
+      for (var i=0;i<els.length;i++) els[i].textContent = txt;
     }
     var t = setInterval(tick, 1000);
     tick();
+  })();
+
+
+  /* ---- the pop-up offer ---------------------------------------------
+     Opens on load while the hour is live. Closes on the X, the "no thanks"
+     link, a click on the backdrop, or Escape. Once closed it stays closed
+     for this visit, and the same offer is still sitting on the page below. */
+  (function(){
+    var promo = document.getElementById('promo');
+    if (!promo) return;
+    var card = promo.querySelector('.promo-card');
+    var SEEN = 'em_promo_dismissed';
+    var lastFocus = null;
+
+    function closePromo(){
+      if (!document.body.classList.contains('promo-on')) return;
+      document.body.classList.remove('promo-on','promo-open');
+      promo.hidden = true;
+      try { window.sessionStorage.setItem(SEEN,'1'); } catch(e){}
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+    window.__closePromo = closePromo;
+
+    function openPromo(){
+      lastFocus = document.activeElement;
+      promo.hidden = false;
+      document.body.classList.add('promo-on','promo-open');
+      var first = promo.querySelector('.btn');
+      if (first) first.focus();
+    }
+
+    document.getElementById('promoX').addEventListener('click', closePromo);
+    document.getElementById('promoNo').addEventListener('click', closePromo);
+    promo.addEventListener('click', function(e){ if (e.target === promo) closePromo(); });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' || e.keyCode === 27) { closePromo(); return; }
+      if (e.key !== 'Tab' || promo.hidden) return;
+      /* keep the keyboard inside the dialog while it is open */
+      var f = card.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])');
+      if (!f.length) return;
+      var first = f[0], last = f[f.length-1];
+      if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+    });
+    /* buying is the one click that should not leave the dialog hanging open */
+    promo.querySelector('.btn').addEventListener('click', function(){ setTimeout(closePromo, 400); });
+
+    var dismissed = false;
+    try { dismissed = window.sessionStorage.getItem(SEEN) === '1'; } catch(e){}
+    if (!dismissed && !document.body.classList.contains('expired')) openPromo();
   })();
 
   /* ---- escape an in-app browser for checkout, same as the main site ---- */
@@ -295,5 +450,6 @@ footer strong{color:#FAF4E7}
   }
 })();
 </script>
+
 </body>
 </html>
